@@ -1,0 +1,708 @@
+{
+  "name": "Risk Intelligence (live)",
+  "nodes": [
+    {
+      "parameters": {
+        "events": [
+          "jira:issue_created"
+        ],
+        "additionalFields": {
+          "filter": "Project = OPRISK"
+        }
+      },
+      "type": "n8n-nodes-base.jiraTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "99bcf545-1b8a-4648-8646-836c60aa2e30",
+      "name": "Jira Trigger",
+      "webhookId": "86e4ca7e-7c98-46a4-bc41-06345d05540d",
+      "credentials": {
+        "jiraSoftwareCloudApi": {
+          "id": "wWIjwBOYlwecki8v",
+          "name": "Jira SW Cloud account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "074a7b82-33e3-4fab-9922-83df60da7c76",
+              "name": "ticket_key",
+              "type": "string",
+              "value": "={{ $json.issue.key }}"
+            },
+            {
+              "id": "d2659aab-d1a8-4359-924f-335eef1a4cd9",
+              "name": "work_type",
+              "type": "string",
+              "value": "={{ $json.issue.fields.issuetype.name }}"
+            },
+            {
+              "id": "0672d0ed-912b-4dbd-ae5b-5f8616234b28",
+              "name": "summary",
+              "type": "string",
+              "value": "={{ $json.issue.fields.summary }}"
+            },
+            {
+              "id": "8ff34769-5a5e-47e6-a28d-257106770a87",
+              "name": "description",
+              "type": "string",
+              "value": "={{ $json.issue.fields.description }}"
+            },
+            {
+              "id": "74b28080-a5bd-44cc-8338-a56976b2e740",
+              "name": "loss_amount_eur",
+              "type": "number",
+              "value": "={{ $json.issue.fields.customfield_10043 ?? 0 }}"
+            },
+            {
+              "id": "a295cd0c-65c2-48a8-a4ce-e77a90ee0a87",
+              "name": "department",
+              "type": "string",
+              "value": "={{ $json.issue.fields.customfield_10044?.value ?? \"\" }}"
+            },
+            {
+              "id": "580ad9a1-a152-4e99-af1c-cdad2b4f9bf5",
+              "name": "created",
+              "type": "string",
+              "value": "={{ $json.issue.fields.created }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "1fb1199b-c6aa-4b78-9b3d-e2791279a348",
+      "name": "Prepare Tickets"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "1d34e57d-1617-4e87-9491-141797abae96",
+                    "leftValue": "={{ $json.work_type }}",
+                    "rightValue": "^(Loss Events|Audit Finding)$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Past"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "ff6f383b-6451-42d5-adb9-b5657432d508",
+                    "leftValue": "={{ $json.work_type }}",
+                    "rightValue": "^(Regulatory Change|Change Request|Threat Alert)$",
+                    "operator": {
+                      "type": "string",
+                      "operation": "regex"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Future"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        544,
+        0
+      ],
+      "id": "9595f1e7-fe90-421f-b904-cd4c92a22598",
+      "name": "Past or Future"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You analyse operational risk tickets (loss events and audit findings) for a payment services fintech.\nFor each ticket: map it to exactly ONE risk (Level 3 ID) and ONE process from the lists below, and name its root cause and the IT system involved.\nThe risk taxonomy has three levels: Basel event type (1-7) > category (e.g. 7.1) > risk (e.g. 7.1.3).\n\nRISKS\n1 Internal Fraud\n  1.1.1 Bribery & Corruption Risks\n  1.1.2 Asset Misappropriation / Embezzlement\n  1.1.3 Other Internal Fraud (unauthorized trading, intentional misreporting)\n2 External Fraud\n  2.1.1 Card Fraud\n  2.1.2 Transaction Related Fraud\n  2.1.3 Other External Fraud (document forgery, identity theft, impersonation, account takeover)\n3 Employment Practices & Workplace Safety\n  3.1.1 Unfair Treatment of Employees\n  3.1.2 Health & Workplace Safety Malpractices\n  3.1.3 Compensation, Benefit & Termination Disputes\n4 Clients, Products, Business Practices & Compliance\n  4.1.1 Risk of Data Breaches\n  4.1.2 Violation of GDPR Rights & Data Protection Provisions\n  4.2.1 Failure on Transparency\n  4.2.2 Failure on Adequacy\n  4.2.3 Failure on Fair Treatment\n  4.2.4 Customer Complaints Not Properly Handled\n  4.3.1 A Change in Laws and Regulations\n  4.4.1 Risk of Non-Conformity with Laws / Regulations\n  4.4.2 Invalidity and Incompleteness of Contractual Clauses\n  4.4.3 Violation of Independence of Control Functions\n  4.4.4 Failures in Mandatory Training Obligations\n  4.4.5 Improper Positioning of Employees\n  4.5.1 Failures in AML / AFC Monitoring during Customer KYC (merchant onboarding checks)\n  4.5.2 Failures in Customer Misconduct Prevention (sanctions screening, transaction monitoring, prohibited business)\n  4.6.1 Inappropriate Selection, Implementation, or Use of a Model\n5 Damage to Physical Assets\n  5.1.1 Business Continuity - Damage to Physical Assets\n6 Business Disruption, IT Systems & Cyber Security\n  6.1.1 API (Service) Availability & Continuity\n  6.1.2 Infrastructure Availability & Continuity (servers, databases, patching, networks)\n  6.1.3 Assets Availability & Continuity\n  6.2.1 Risk of Assets Compromised via Malicious Code\n  6.2.2 Risk of Information Leakage or Exposure\n  6.2.3 Denial of Service Attacks\n  6.2.4 Misuse of Privileges (wrong, excessive or orphaned access rights)\n7 Execution, Delivery & Process Management\n  7.1.1 Data Entry, Maintenance & Loading Errors\n  7.1.2 Failed Mandatory Reporting Obligations (regulatory / financial reporting)\n  7.1.3 Accounting, Reconciliation & Settlement Errors (incl. duplicate or late payouts)\n  7.2.1 Missing or Incomplete Client Permissions / Disclaimers\n  7.2.2 Unapproved Access Given to Accounts / Incorrect Client Records\n  7.3.1 Outsourcing & Third-Party Vendor Failures\n  7.3.2 Vendor Disputes & SLA Breaches\n\nPROCESSES\nPROC-01 Merchant Onboarding | PROC-02 Payment Processing & Payouts | PROC-03 Chargebacks & Disputes\nPROC-04 Transaction Monitoring (AML) | PROC-05 Core Cloud Infrastructure | PROC-06 Identity & Access Management\nPROC-07 Vendor & Outsourcing Management | PROC-08 Reconciliation & Safeguarding | PROC-09 Customer Support\nPROC-10 HR Joiner/Mover/Leaver | PROC-11 Regulatory Reporting | PROC-12 Fraud Prevention\n\nSYSTEMS (use one of these names for affected_system if it fits; otherwise a short new name, or \"none\")\npayout engine | core ledger | card processing | fraud rule engine | kyc vendor platform | iam tool | hr system | erp | merchant dashboard | support tool | reporting tool | cloud infrastructure\n\nRules:\n- Classify by root cause, not by the department that logged the ticket.\n- Use only the Level 3 IDs and process IDs listed above. Never invent IDs.\n- root_cause: one short phrase saying WHY it happened (the control or design weakness), not what happened.\n- For audit findings, copy the severity (High, Medium or Low) and the due date (YYYY-MM-DD) if the text gives them; otherwise \"none\".\n- Describe processes and systems, never people. Do not repeat names or account details.\n- If you are unsure, give a lower confidence.\n\nAnswer only with JSON:\n{\"risk_id\": \"X.X.X\", \"process_id\": \"PROC-XX\", \"confidence\": 0.0 to 1.0, \"reasoning\": \"one short sentence\", \"root_cause\": \"short phrase\", \"affected_system\": \"system name or none\", \"severity\": \"High|Medium|Low|none\", \"due_date\": \"YYYY-MM-DD or none\"}"
+            },
+            {
+              "content": "=Work type: {{ $json.work_type }}\nDepartment: {{ $json.department }}\nSummary: {{ $json.summary }}\nTicket text: {{ $json.description }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        768,
+        -48
+      ],
+      "id": "6f95b0f2-5724-4c27-9d75-491643709fad",
+      "name": "AI: tag + root cause",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "credentials": {
+        "openAiApi": {
+          "id": "g4RB9Ev3STWThqsV",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are the emerging risk scout of the operational risk team of a payment services fintech (about 180 employees).\nYou read one forward-looking ticket (a regulatory change, a planned change or a threat alert) and judge what it could break in the future.\n\nRISKS (the company's taxonomy, Level 3 IDs)\n1 Internal Fraud\n  1.1.1 Bribery & Corruption Risks\n  1.1.2 Asset Misappropriation / Embezzlement\n  1.1.3 Other Internal Fraud (unauthorized trading, intentional misreporting)\n2 External Fraud\n  2.1.1 Card Fraud\n  2.1.2 Transaction Related Fraud\n  2.1.3 Other External Fraud (document forgery, identity theft, impersonation, account takeover)\n3 Employment Practices & Workplace Safety\n  3.1.1 Unfair Treatment of Employees\n  3.1.2 Health & Workplace Safety Malpractices\n  3.1.3 Compensation, Benefit & Termination Disputes\n4 Clients, Products, Business Practices & Compliance\n  4.1.1 Risk of Data Breaches\n  4.1.2 Violation of GDPR Rights & Data Protection Provisions\n  4.2.1 Failure on Transparency\n  4.2.2 Failure on Adequacy\n  4.2.3 Failure on Fair Treatment\n  4.2.4 Customer Complaints Not Properly Handled\n  4.3.1 A Change in Laws and Regulations\n  4.4.1 Risk of Non-Conformity with Laws / Regulations\n  4.4.2 Invalidity and Incompleteness of Contractual Clauses\n  4.4.3 Violation of Independence of Control Functions\n  4.4.4 Failures in Mandatory Training Obligations\n  4.4.5 Improper Positioning of Employees\n  4.5.1 Failures in AML / AFC Monitoring during Customer KYC (merchant onboarding checks)\n  4.5.2 Failures in Customer Misconduct Prevention (sanctions screening, transaction monitoring, prohibited business)\n  4.6.1 Inappropriate Selection, Implementation, or Use of a Model\n5 Damage to Physical Assets\n  5.1.1 Business Continuity - Damage to Physical Assets\n6 Business Disruption, IT Systems & Cyber Security\n  6.1.1 API (Service) Availability & Continuity\n  6.1.2 Infrastructure Availability & Continuity (servers, databases, patching, networks)\n  6.1.3 Assets Availability & Continuity\n  6.2.1 Risk of Assets Compromised via Malicious Code\n  6.2.2 Risk of Information Leakage or Exposure\n  6.2.3 Denial of Service Attacks\n  6.2.4 Misuse of Privileges (wrong, excessive or orphaned access rights)\n7 Execution, Delivery & Process Management\n  7.1.1 Data Entry, Maintenance & Loading Errors\n  7.1.2 Failed Mandatory Reporting Obligations (regulatory / financial reporting)\n  7.1.3 Accounting, Reconciliation & Settlement Errors (incl. duplicate or late payouts)\n  7.2.1 Missing or Incomplete Client Permissions / Disclaimers\n  7.2.2 Unapproved Access Given to Accounts / Incorrect Client Records\n  7.3.1 Outsourcing & Third-Party Vendor Failures\n  7.3.2 Vendor Disputes & SLA Breaches\n\nPROCESSES\nPROC-01 Merchant Onboarding | PROC-02 Payment Processing & Payouts | PROC-03 Chargebacks & Disputes\nPROC-04 Transaction Monitoring (AML) | PROC-05 Core Cloud Infrastructure | PROC-06 Identity & Access Management\nPROC-07 Vendor & Outsourcing Management | PROC-08 Reconciliation & Safeguarding | PROC-09 Customer Support\nPROC-10 HR Joiner/Mover/Leaver | PROC-11 Regulatory Reporting | PROC-12 Fraud Prevention\n\nSYSTEMS (use one of these names for affected_system if it fits; otherwise a short new name, or \"none\")\npayout engine | core ledger | card processing | fraud rule engine | kyc vendor platform | iam tool | hr system | erp | merchant dashboard | support tool | reporting tool | cloud infrastructure\n\nDRIVERS (pick exactly one)\nAI dependency | New third-party technology | Regulatory change | Cyber threat | Operational complexity | Automation vulnerability | None\n\nRules:\n- existing_risks: the Level 3 IDs from the list above whose likelihood or impact this ticket raises, most important first (at most 3). Never invent IDs.\n- taxonomy_fit: \"covered\" if the existing risks describe the danger well; \"partly covered\" or \"not covered\" if an important part of the danger has no risk in the taxonomy; \"no new risk\" if the ticket is routine.\n- new_risk_candidate: only if partly or not covered, a short name for the missing risk (max 8 words); otherwise \"\".\n- scenario: 2-3 sentences, trigger -> what happens -> impact, naming processes and risk IDs. No euro amounts: amounts are calculated elsewhere from loss history.\n- likelihood and impact: integers 1 (very low) to 5 (very high), for the next 6 months.\n- stress_factor: how much more often than normal the existing risks could occur during this change: 1.5, 2 or 3.\n- evidence_quote: copy the words from the ticket that support your judgement, exactly as written, max 15 words.\n- due_date: the date the change or rule takes effect (YYYY-MM-DD) if the ticket gives one; otherwise \"none\".\n- If the ticket is routine (no change to logic, data, access, vendors or controls), answer driver \"None\", existing_risks [], taxonomy_fit \"no new risk\", likelihood 1, impact 1.\n- Describe processes and systems, never people.\n\nAnswer only with JSON:\n{\"driver\": \"...\", \"process_id\": \"PROC-XX\", \"existing_risks\": [\"X.X.X\"], \"taxonomy_fit\": \"covered|partly covered|not covered|no new risk\", \"new_risk_candidate\": \"\", \"why_not_covered\": \"\", \"scenario\": \"...\", \"likelihood\": 1, \"impact\": 1, \"stress_factor\": 2, \"affected_system\": \"system name or none\", \"due_date\": \"YYYY-MM-DD or none\", \"evidence_quote\": \"...\", \"confidence\": 0.0 to 1.0}"
+            },
+            {
+              "content": "=Work type: {{ $json.work_type }}\nSummary: {{ $json.summary }}\nTicket text: {{ $json.description }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        768,
+        112
+      ],
+      "id": "9c0ffc18-940f-4276-a4ed-8aea56f9f759",
+      "name": "AI: emerging risk scout",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "credentials": {
+        "openAiApi": {
+          "id": "g4RB9Ev3STWThqsV",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Check AI output\n// Mode: Run Once for Each Item\n// 1. read the AI answer\n// 2. check it against the allowed lists\n// 3. mark it as AI-generated\n// 4. decide BY RULE if a person must review it\n\n// The ticket, as the AI saw it\nconst t = $('Redact personal data').item.json;\n\n// The model's answer\nlet ai = $json.output?.[0]?.content?.[0]?.text ?? {};\nif (typeof ai === 'string') {\n  try { ai = JSON.parse(ai); } catch (e) { ai = {}; }\n}\n\nconst RISKS = [\n  '1.1.1', '1.1.2', '1.1.3', '2.1.1', '2.1.2', '2.1.3',\n  '3.1.1', '3.1.2', '3.1.3', '4.1.1', '4.1.2', '4.2.1',\n  '4.2.2', '4.2.3', '4.2.4', '4.3.1', '4.4.1', '4.4.2',\n  '4.4.3', '4.4.4', '4.4.5', '4.5.1', '4.5.2', '4.6.1',\n  '5.1.1', '6.1.1', '6.1.2', '6.1.3', '6.2.1', '6.2.2',\n  '6.2.3', '6.2.4', '7.1.1', '7.1.2', '7.1.3', '7.2.1',\n  '7.2.2', '7.3.1', '7.3.2',\n];\nconst PROCS = [\n  'PROC-01', 'PROC-02', 'PROC-03', 'PROC-04',\n  'PROC-05', 'PROC-06', 'PROC-07', 'PROC-08',\n  'PROC-09', 'PROC-10', 'PROC-11', 'PROC-12',\n];\nconst DRIVERS = [\n  'AI dependency', 'New third-party technology',\n  'Regulatory change', 'Cyber threat',\n  'Operational complexity', 'Automation vulnerability',\n  'None',\n];\n// Vendor, AML and deadline cases always go to review\nconst REVIEW_BY_RULE = [\n  '7.3.1', '7.3.2', '4.5.1', '4.5.2', '7.1.2',\n];\n\nconst FORWARD = [\n  'Regulatory Change', 'Change Request', 'Threat Alert',\n];\nconst isForward = FORWARD.includes(t.work_type);\nconst reasons = [];\nif (!ai || Object.keys(ai).length === 0) {\n  reasons.push('AI answer missing or not JSON');\n}\n\n// Past events have one risk ID,\n// forward tickets have a list.\n// Unknown IDs are dropped and flagged.\nconst proposed = (isForward\n  ? (ai.existing_risks ?? [])\n  : [ai.risk_id]).filter(Boolean).map(String);\nconst risks = proposed.filter(r => RISKS.includes(r));\nif (risks.length < proposed.length) {\n  reasons.push('unknown risk ID dropped');\n}\nconst processId = PROCS.includes(ai.process_id)\n  ? ai.process_id : '';\nif (!processId) reasons.push('unknown process');\n\n// Evidence check: the quote must appear in the ticket\nconst norm = s => String(s ?? '').toLowerCase()\n  .replace(/[^a-z0-9€]+/g, ' ').trim();\nconst ticketText = norm(t.summary + ' ' + t.description);\nconst quote = norm(ai.evidence_quote);\nconst evidenceOk = isForward\n  ? (quote.length > 0 && ticketText.includes(quote))\n  : true;\n\nif (isForward) {\n  if (!DRIVERS.includes(ai.driver)) {\n    reasons.push('unknown driver');\n  }\n  if (!evidenceOk) {\n    reasons.push('evidence quote not found in the ticket');\n  }\n  const gap = ['partly covered', 'not covered']\n    .includes(ai.taxonomy_fit);\n  if (gap && ai.new_risk_candidate) {\n    reasons.push('new risk candidate: accept or reject');\n  }\n} else {\n  if (Number(ai.confidence ?? 0) < 0.7) {\n    reasons.push('low confidence');\n  }\n  if (risks.some(r => REVIEW_BY_RULE.includes(r))) {\n    reasons.push('vendor, AML or deadline case');\n  }\n}\n\nconst clean = v =>\n  (v === undefined || v === null || v === 'none')\n    ? '' : String(v);\nconst created = isNaN(new Date(t.created))\n  ? new Date() : new Date(t.created);\nconst stress = [1.5, 2, 3].includes(Number(ai.stress_factor))\n  ? Number(ai.stress_factor) : 2;\n\n// One row, with exactly the columns of risk_feed\nreturn {\n  json: {\n    ticket_key: t.ticket_key,\n    source: 'jira',\n    work_type: t.work_type,\n    created: created.toISOString(),\n    summary: t.summary,\n    department: t.department,\n    loss_amount_eur: Number(t.loss_amount_eur) || 0,\n    risk_id: risks[0] ?? '',\n    risk_ids: risks.join(','),\n    process_id: processId,\n    confidence: Number(ai.confidence ?? 0),\n    reasoning: clean(ai.reasoning),\n    root_cause: clean(ai.root_cause),\n    affected_system: clean(ai.affected_system).toLowerCase(),\n    severity: clean(ai.severity),\n    due_date: clean(ai.due_date),\n    driver: clean(ai.driver),\n    taxonomy_fit: clean(ai.taxonomy_fit),\n    new_risk_candidate: clean(ai.new_risk_candidate),\n    scenario: clean(ai.scenario),\n    likelihood: Number(ai.likelihood) || 0,\n    impact: Number(ai.impact) || 0,\n    stress_factor: stress,\n    evidence_quote: clean(ai.evidence_quote),\n    evidence_ok: evidenceOk,\n    needs_review: reasons.length > 0,\n    review_reason: reasons.join('; '),\n    // EU AI Act Art. 50(2): AI output is marked\n    generated_by: 'AI',\n    model: 'gpt-4o-mini',\n    prompt_version: isForward ? 'scout-v1' : 'past-events-v1',\n  },\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1072,
+        32
+      ],
+      "id": "4fbc61d6-4d57-4603-a87c-c47b52fd7ecd",
+      "name": "Check AI output"
+    },
+    {
+      "parameters": {
+        "jsCode": "// \"Redact personal data\" (Code node, mode: Run Once for Each Item)\n// Removes personal data from the ticket text BEFORE it is sent to the AI (GDPR: data minimisation).\nconst d = String($json.description ?? '')\n  .replace(/[{}]/g, '')                                      // Jira formatting marks\n  .replace(/\\b[A-Z]{2}\\d{2}[A-Z0-9]{11,30}\\b/g, '[IBAN]')    // bank account numbers\n  .replace(/[\\w.+-]+@[\\w-]+\\.[\\w.-]+/g, '[EMAIL]')           // email addresses\n  .replace(/\\+?\\d(?:[ \\-]?\\d){8,}/g, '[NUMBER]');            // phone and card numbers (9+ digits)\nreturn { json: { ...$json, description: d } };// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nfor (const item of $input.all()) {\n  item.json.myNewField = 1;\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        0
+      ],
+      "id": "11478172-e377-4551-b1d8-34ef731bceff",
+      "name": "Redact personal data"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "ApftnyMBCvR9Brof",
+          "mode": "list",
+          "cachedResultName": "risk_feed",
+          "cachedResultUrl": "/projects/JVsVstrpBKMZI2oS/datatables/ApftnyMBCvR9Brof"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {
+            "evidence_ok": false,
+            "needs_review": false
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ticket_key",
+              "displayName": "ticket_key",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "source",
+              "displayName": "source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "work_type",
+              "displayName": "work_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "created",
+              "displayName": "created",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "department",
+              "displayName": "department",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "loss_amount_eur",
+              "displayName": "loss_amount_eur",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "risk_id",
+              "displayName": "risk_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "risk_ids",
+              "displayName": "risk_ids",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "process_id",
+              "displayName": "process_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "confidence",
+              "displayName": "confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "reasoning",
+              "displayName": "reasoning",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "root_cause",
+              "displayName": "root_cause",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "affected_system",
+              "displayName": "affected_system",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "severity",
+              "displayName": "severity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "due_date",
+              "displayName": "due_date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "driver",
+              "displayName": "driver",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "taxonomy_fit",
+              "displayName": "taxonomy_fit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "new_risk_candidate",
+              "displayName": "new_risk_candidate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "scenario",
+              "displayName": "scenario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "likelihood",
+              "displayName": "likelihood",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "impact",
+              "displayName": "impact",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "stress_factor",
+              "displayName": "stress_factor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "evidence_quote",
+              "displayName": "evidence_quote",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "evidence_ok",
+              "displayName": "evidence_ok",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "needs_review",
+              "displayName": "needs_review",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "review_reason",
+              "displayName": "review_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "generated_by",
+              "displayName": "generated_by",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "model",
+              "displayName": "model",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "prompt_version",
+              "displayName": "prompt_version",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1264,
+        32
+      ],
+      "id": "8bc55d3e-e12d-46f6-a5b3-90bfe91b2f7e",
+      "name": "Save to risk_feed"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Jira Trigger": {
+      "main": [
+        [
+          {
+            "node": "Prepare Tickets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Tickets": {
+      "main": [
+        [
+          {
+            "node": "Redact personal data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Past or Future": {
+      "main": [
+        [
+          {
+            "node": "AI: tag + root cause",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI: emerging risk scout",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI: tag + root cause": {
+      "main": [
+        [
+          {
+            "node": "Check AI output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI: emerging risk scout": {
+      "main": [
+        [
+          {
+            "node": "Check AI output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redact personal data": {
+      "main": [
+        [
+          {
+            "node": "Past or Future",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check AI output": {
+      "main": [
+        [
+          {
+            "node": "Save to risk_feed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "bcbf309d-975f-4ee8-a0e2-5b6a10b96154",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "aiBuilderAssisted": true,
+    "builderVariant": "mcp",
+    "instanceId": "98d8778e5636e0fced97ffa2b9b02549cd36bde13ef0c6d11930461ffdf4f85c"
+  },
+  "nodeGroups": [],
+  "id": "2LxRjpAhE2945GZ6",
+  "tags": []
+}

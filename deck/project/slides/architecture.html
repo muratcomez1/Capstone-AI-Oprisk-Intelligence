@@ -1,0 +1,31 @@
+<section id="architecture" data-section="s2" style="background:#FBFAF7; padding:128px 128px 160px; display:flex; flex-direction:column; gap:36px">
+  <p class="eyebrow">How it works</p>
+  <h2 style="font-size:60px; color:#16243A">Two live n8n pipelines</h2>
+
+  <div style="display:flex; flex-direction:column; gap:12px; margin-top:12px">
+    <p class="flow-label">PART A — INGESTION &amp; TAGGING (LIVE)</p>
+    <div class="flow-row">
+      <div class="flow-box"><p class="flow-box-title">Jira ticket created</p><p class="flow-box-sub">Loss event, audit finding or regulatory change</p></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-box"><p class="flow-box-title">AI tagging</p><p class="flow-box-sub">Reads free text → Basel category, process, driver, severity</p></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-box"><p class="flow-box-title">Validation</p><p class="flow-box-sub">Checks the AI tag before it is written</p></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-box"><p class="flow-box-title">risk_feed table</p><p class="flow-box-sub">n8n data table, one row per ticket</p></div>
+    </div>
+  </div>
+
+  <div style="display:flex; flex-direction:column; gap:12px; margin-top:24px">
+    <p class="flow-label">PART B — DASHBOARD (LIVE)</p>
+    <div class="flow-row">
+      <div class="flow-box"><p class="flow-box-title">Webhook trigger</p><p class="flow-box-sub">Fires on page load</p></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-box"><p class="flow-box-title">n8n Code node</p><p class="flow-box-sub">6 alert rules, stress estimate, root-cause clustering</p></div>
+      <div class="flow-arrow"></div>
+      <div class="flow-box"><p class="flow-box-title">Live HTML page</p><p class="flow-box-sub">Returned via Respond to Webhook</p></div>
+    </div>
+  </div>
+
+  <p style="font-size:26px; color:#4A5568; margin-top:16px">The dashboard's own logic — the six rules and the stress estimate — runs as plain, inspectable code. No LLM call happens when the dashboard loads.</p>
+  <p class="footer">AI Operational Risk Intelligence — Project 5 capstone</p>
+</section>

@@ -1,0 +1,118 @@
+:root {
+  --navy:#16243A;
+  --cream:#FBFAF7;
+  --white:#FFFFFF;
+  --teal:#1F6F6B;
+  --teal-light:#6FD6CE;
+  --teal-pale:#E4EEEC;
+  --purple-pale:#F1E9FA;
+  --purple:#7C4FA8;
+  --amber:#9A6B1E;
+  --amber-pale:#F6ECD9;
+  --text-soft:#4A5568;
+  --text-soft-dark:#C7D1D9;
+  --border:#E3E6E4;
+}
+
+body {
+  font-family: 'IBM Plex Sans', Arial, sans-serif;
+  color: var(--navy);
+}
+
+h1, h2, h3 {
+  font-family: 'EB Garamond', Georgia, serif;
+  font-weight: 600;
+}
+
+.eyebrow {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+.eyebrow-dark {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--teal-light);
+}
+
+.footer {
+  position: absolute;
+  left: 128px;
+  bottom: 64px;
+  font-size: 22px;
+  color: #8A93A0;
+}
+
+.footer-dark {
+  position: absolute;
+  left: 128px;
+  bottom: 64px;
+  font-size: 22px;
+  color: #7F8CA0;
+}
+
+.card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 40px;
+  box-shadow: 0 4px 24px rgba(0,0,0,.06);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cards {
+  display: flex;
+  gap: 32px;
+}
+
+.card-title {
+  font-size: 34px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.card-body {
+  font-size: 27px;
+  color: var(--text-soft);
+  line-height: 1.4;
+}
+
+.badge {
+  display: inline-block;
+  padding: 6px 18px;
+  border-radius: 999px;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.badge-real { background: var(--teal-pale); color: var(--teal); }
+.badge-illustrative { background: var(--purple-pale); color: var(--purple); }
+.badge-amber { background: var(--amber-pale); color: var(--amber); }
+
+table { width: 100%; border-collapse: collapse; font-size: 28px; font-family: 'IBM Plex Sans', Arial, sans-serif; color: var(--navy); }
+th { font-weight: 600; text-align: left; color: var(--teal); }
+td { color: var(--text-soft); }
+
+.flow-row { display: flex; align-items: center; gap: 20px; }
+.flow-box {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 32px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 4px 24px rgba(0,0,0,.06);
+}
+.flow-box-title { font-size: 28px; font-weight: 600; color: var(--navy); }
+.flow-box-sub { font-size: 23px; color: var(--text-soft); line-height: 1.35; }
+.flow-arrow { background: var(--teal); width: 56px; height: 28px; flex-shrink: 0; }
+.flow-label { font-size: 24px; font-weight: 600; color: var(--teal); letter-spacing: 1px; }

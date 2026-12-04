@@ -1,0 +1,332 @@
+[
+ {
+  "ticket_key": "SYN-0001",
+  "risk_id": "7.1.3",
+  "process_id": "PROC-08",
+  "loss_amount_eur": 18650,
+  "days_ago": 40,
+  "summary": "Reconciliation break on incoming settlement file",
+  "root_cause": "A payment partner changed the field order in its settlement file during a schema update; automated matching misread the currency code field and produced a reconciliation break.",
+  "department": "Reconciliation"
+ },
+ {
+  "ticket_key": "SYN-0002",
+  "risk_id": "7.1.1",
+  "process_id": "PROC-02",
+  "loss_amount_eur": 9200,
+  "days_ago": 33,
+  "summary": "Payout batch rejected by downstream processor",
+  "root_cause": "The same settlement file schema update shifted the IBAN field two columns to the right, so the payout batch failed validation and was rejected by the downstream processor.",
+  "department": "Payments Operations"
+ },
+ {
+  "ticket_key": "SYN-0003",
+  "risk_id": "7.1.2",
+  "process_id": "PROC-11",
+  "loss_amount_eur": 5400,
+  "days_ago": 29,
+  "summary": "Regulatory report understated settlement totals",
+  "root_cause": "The monthly regulatory extract mapping was not updated after the settlement file schema change, so totals pulled from the wrong columns and understated reported settlement volume.",
+  "department": "Regulatory Reporting"
+ },
+ {
+  "ticket_key": "SYN-0004",
+  "risk_id": "6.1.1",
+  "process_id": "PROC-05",
+  "loss_amount_eur": 3100,
+  "days_ago": 65,
+  "summary": "Identity verification vendor latency spike",
+  "root_cause": "The identity verification vendor's API returned elevated error rates for roughly 40 minutes, degrading onboarding checks and timing out several verification calls.",
+  "department": "IT Operations"
+ },
+ {
+  "ticket_key": "SYN-0005",
+  "risk_id": "2.1.1",
+  "process_id": "PROC-12",
+  "loss_amount_eur": 27800,
+  "days_ago": 63,
+  "summary": "Card-testing pattern detected late",
+  "root_cause": "The identity verification vendor outage forced a manual fallback process for new-account checks; the backlog delayed detection of a card-testing pattern by several hours.",
+  "department": "Fraud Prevention"
+ },
+ {
+  "ticket_key": "SYN-0006",
+  "risk_id": "4.5.1",
+  "process_id": "PROC-04",
+  "loss_amount_eur": 6700,
+  "days_ago": 62,
+  "summary": "AML alert queue breached review SLA",
+  "root_cause": "The same identity verification vendor outage pushed new-account KYC checks into manual review, and the AML alert queue breached its standard review SLA as a result.",
+  "department": "AML / Compliance"
+ },
+ {
+  "ticket_key": "SYN-0007",
+  "risk_id": "6.2.4",
+  "process_id": "PROC-06",
+  "loss_amount_eur": 4200,
+  "days_ago": 50,
+  "summary": "Stale admin permissions found on payments group",
+  "root_cause": "The quarterly access review for the payments admin group was not completed on schedule, leaving two stale permission grants active for over 90 days.",
+  "department": "Identity & Access Management"
+ },
+ {
+  "ticket_key": "SYN-0008",
+  "risk_id": "7.2.2",
+  "process_id": "PROC-09",
+  "loss_amount_eur": 1800,
+  "days_ago": 47,
+  "summary": "Support agent retained elevated access after role change",
+  "root_cause": "A support agent kept elevated account-access rights for three months after a role change, because the same overdue quarterly access review had not caught the stale grant.",
+  "department": "Customer Support"
+ },
+ {
+  "ticket_key": "SYN-0009",
+  "risk_id": "1.1.2",
+  "process_id": "PROC-10",
+  "loss_amount_eur": 2200,
+  "days_ago": 300,
+  "summary": "Expense claim irregularity flagged by audit",
+  "root_cause": "An employee submitted a duplicate expense claim across two reporting periods; the duplicate was not caught because expense and travel systems are not cross-checked automatically.",
+  "department": "HR"
+ },
+ {
+  "ticket_key": "SYN-0010",
+  "risk_id": "3.1.1",
+  "process_id": "PROC-10",
+  "loss_amount_eur": 1500,
+  "days_ago": 280,
+  "summary": "Overtime calculation error for shift workers",
+  "root_cause": "A payroll configuration change misapplied the overtime multiplier for night-shift staff for one pay cycle before being corrected.",
+  "department": "HR"
+ },
+ {
+  "ticket_key": "SYN-0011",
+  "risk_id": "4.1.1",
+  "process_id": "PROC-06",
+  "loss_amount_eur": 15300,
+  "days_ago": 260,
+  "summary": "Customer data exposed via misconfigured export",
+  "root_cause": "A scheduled data export job used an overly broad query filter, including records outside the intended customer segment in a file sent to an internal analytics team.",
+  "department": "Data Protection"
+ },
+ {
+  "ticket_key": "SYN-0012",
+  "risk_id": "4.2.1",
+  "process_id": "PROC-09",
+  "loss_amount_eur": 950,
+  "days_ago": 240,
+  "summary": "Fee disclosure omitted from onboarding email",
+  "root_cause": "A template update removed a required fee-disclosure paragraph from the automated onboarding email for one product line for 11 days.",
+  "department": "Customer Support"
+ },
+ {
+  "ticket_key": "SYN-0013",
+  "risk_id": "4.2.4",
+  "process_id": "PROC-09",
+  "loss_amount_eur": 1100,
+  "days_ago": 230,
+  "summary": "Complaint response exceeded regulatory deadline",
+  "root_cause": "A support queue misrouting sent complaint tickets for one product line to a general queue, delaying first response past the regulatory deadline in six cases.",
+  "department": "Customer Support"
+ },
+ {
+  "ticket_key": "SYN-0014",
+  "risk_id": "4.3.1",
+  "process_id": "PROC-11",
+  "loss_amount_eur": 0,
+  "days_ago": 220,
+  "summary": "New reporting obligation identified",
+  "root_cause": "A regulatory bulletin introduced a new quarterly disclosure requirement for payment institutions; implementation has not yet started.",
+  "department": "Regulatory Reporting"
+ },
+ {
+  "ticket_key": "SYN-0015",
+  "risk_id": "4.4.1",
+  "process_id": "PROC-07",
+  "loss_amount_eur": 6400,
+  "days_ago": 210,
+  "summary": "Vendor contract missing required data-processing clause",
+  "root_cause": "A routine contract audit found that a vendor agreement signed last year omits the data-processing addendum required under the firm's outsourcing policy.",
+  "department": "Vendor Management"
+ },
+ {
+  "ticket_key": "SYN-0016",
+  "risk_id": "4.4.5",
+  "process_id": "PROC-10",
+  "loss_amount_eur": 800,
+  "days_ago": 200,
+  "summary": "Segregation-of-duties gap in payment approvals",
+  "root_cause": "One team member held both initiation and approval rights on the payment system for five weeks following a staffing gap, breaching segregation-of-duties policy.",
+  "department": "Payments Operations"
+ },
+ {
+  "ticket_key": "SYN-0017",
+  "risk_id": "4.5.2",
+  "process_id": "PROC-04",
+  "loss_amount_eur": 11200,
+  "days_ago": 190,
+  "summary": "Suspicious transaction pattern not escalated in time",
+  "root_cause": "A rule-based alert for structuring-like transaction patterns fired correctly, but the case sat in an unassigned queue for four days before being escalated.",
+  "department": "AML / Compliance"
+ },
+ {
+  "ticket_key": "SYN-0018",
+  "risk_id": "6.1.2",
+  "process_id": "PROC-05",
+  "loss_amount_eur": 42000,
+  "days_ago": 175,
+  "summary": "Core processing outage during peak load",
+  "root_cause": "A database connection pool exhausted during a traffic spike, causing a 22-minute outage in core payment processing.",
+  "department": "IT Operations"
+ },
+ {
+  "ticket_key": "SYN-0019",
+  "risk_id": "6.1.3",
+  "process_id": "PROC-05",
+  "loss_amount_eur": 3300,
+  "days_ago": 160,
+  "summary": "Scheduled maintenance window overran",
+  "root_cause": "A planned infrastructure maintenance window overran by 90 minutes due to an unexpected migration step, delaying a batch of scheduled payouts.",
+  "department": "IT Operations"
+ },
+ {
+  "ticket_key": "SYN-0020",
+  "risk_id": "6.2.1",
+  "process_id": "PROC-05",
+  "loss_amount_eur": 61500,
+  "days_ago": 150,
+  "summary": "Malware detected on a reporting server",
+  "root_cause": "An outdated library on an internal reporting server was exploited to install malware; the server was isolated before any customer-facing system was reached.",
+  "department": "IT Security"
+ },
+ {
+  "ticket_key": "SYN-0021",
+  "risk_id": "6.2.2",
+  "process_id": "PROC-06",
+  "loss_amount_eur": 7700,
+  "days_ago": 140,
+  "summary": "Internal document briefly exposed in shared drive",
+  "root_cause": "A permissions misconfiguration on a shared drive briefly exposed an internal risk report to a wider group than intended before being corrected.",
+  "department": "IT Security"
+ },
+ {
+  "ticket_key": "SYN-0022",
+  "risk_id": "6.2.3",
+  "process_id": "PROC-05",
+  "loss_amount_eur": 19800,
+  "days_ago": 130,
+  "summary": "Denial-of-service attempt against payment API",
+  "root_cause": "A short-lived denial-of-service attempt targeted the public payment API; rate limiting contained the impact to a 6-minute partial slowdown.",
+  "department": "IT Security"
+ },
+ {
+  "ticket_key": "SYN-0023",
+  "risk_id": "7.1.1",
+  "process_id": "PROC-01",
+  "loss_amount_eur": 2600,
+  "days_ago": 120,
+  "summary": "Merchant onboarding data entry error",
+  "root_cause": "A manual data-entry step during merchant onboarding transposed two digits in a settlement account number, delaying the merchant's first payout.",
+  "department": "Merchant Onboarding"
+ },
+ {
+  "ticket_key": "SYN-0024",
+  "risk_id": "7.1.1",
+  "process_id": "PROC-08",
+  "loss_amount_eur": 4100,
+  "days_ago": 115,
+  "summary": "Duplicate settlement entry in ledger",
+  "root_cause": "A retry after a timeout caused the same settlement entry to be posted twice before the duplicate-detection check caught it a day later.",
+  "department": "Reconciliation"
+ },
+ {
+  "ticket_key": "SYN-0025",
+  "risk_id": "7.1.2",
+  "process_id": "PROC-11",
+  "loss_amount_eur": 3900,
+  "days_ago": 105,
+  "summary": "Late submission of a routine regulatory return",
+  "root_cause": "A handover gap between two analysts meant a routine monthly regulatory return was submitted two days after the deadline.",
+  "department": "Regulatory Reporting"
+ },
+ {
+  "ticket_key": "SYN-0026",
+  "risk_id": "7.1.3",
+  "process_id": "PROC-08",
+  "loss_amount_eur": 8800,
+  "days_ago": 95,
+  "summary": "Reconciliation break from a currency rounding difference",
+  "root_cause": "A rounding-convention mismatch between two internal systems produced a small but persistent reconciliation break over several weeks before being identified.",
+  "department": "Reconciliation"
+ },
+ {
+  "ticket_key": "SYN-0027",
+  "risk_id": "7.1.3",
+  "process_id": "PROC-02",
+  "loss_amount_eur": 13400,
+  "days_ago": 88,
+  "summary": "Payout miscalculation for a bulk disbursement run",
+  "root_cause": "A bulk disbursement run used a stale fee schedule, slightly overpaying a batch of merchants before the error was caught in the next reconciliation cycle.",
+  "department": "Payments Operations"
+ },
+ {
+  "ticket_key": "SYN-0028",
+  "risk_id": "7.2.1",
+  "process_id": "PROC-01",
+  "loss_amount_eur": 1200,
+  "days_ago": 80,
+  "summary": "Missing client disclaimer on one onboarding flow",
+  "root_cause": "A regional onboarding flow variant was missing a required client disclaimer for several weeks after a template split was not fully propagated.",
+  "department": "Merchant Onboarding"
+ },
+ {
+  "ticket_key": "SYN-0029",
+  "risk_id": "7.2.2",
+  "process_id": "PROC-06",
+  "loss_amount_eur": 5600,
+  "days_ago": 70,
+  "summary": "Former employee account not deactivated promptly",
+  "root_cause": "An offboarding step was missed, leaving a former employee's system account active for 12 days after their last day.",
+  "department": "Identity & Access Management"
+ },
+ {
+  "ticket_key": "SYN-0030",
+  "risk_id": "7.3.2",
+  "process_id": "PROC-07",
+  "loss_amount_eur": 22100,
+  "days_ago": 55,
+  "summary": "Vendor SLA breach on payment-processing uptime",
+  "root_cause": "A core payment-processing vendor fell below its contracted uptime SLA for the quarter, triggering a service-credit review.",
+  "department": "Vendor Management"
+ },
+ {
+  "ticket_key": "SYN-0031",
+  "risk_id": "2.1.3",
+  "process_id": "PROC-12",
+  "loss_amount_eur": 9700,
+  "days_ago": 45,
+  "summary": "Refund fraud pattern across linked accounts",
+  "root_cause": "A small group of linked accounts exploited the refund process by returning goods and disputing the original charge; the pattern was identified after the fourth occurrence.",
+  "department": "Fraud Prevention"
+ },
+ {
+  "ticket_key": "SYN-0032",
+  "risk_id": "3.1.1",
+  "process_id": "PROC-10",
+  "loss_amount_eur": 600,
+  "days_ago": 35,
+  "summary": "Shift-swap approval bypassed manager sign-off",
+  "root_cause": "A scheduling-tool shortcut allowed two employees to swap shifts without the required manager approval step for one week.",
+  "department": "HR"
+ },
+ {
+  "ticket_key": "SYN-0033",
+  "risk_id": "4.4.1",
+  "process_id": "PROC-04",
+  "loss_amount_eur": 2900,
+  "days_ago": 25,
+  "summary": "Transaction-monitoring threshold left at default after migration",
+  "root_cause": "A system migration reset one transaction-monitoring threshold to its default value; the gap was open for nine days before a routine check caught it.",
+  "department": "AML / Compliance"
+ }
+]

@@ -1,0 +1,17 @@
+<section id="solution" data-section="s2" style="background:#FBFAF7; padding:128px 128px 160px; display:flex; flex-direction:column; gap:32px">
+  <p class="eyebrow">The proposed AI solution</p>
+  <h2 style="font-size:46px; color:#16243A; max-width:1700px; line-height:1.3">An AI-assisted dashboard that reads Jira's free text and turns it into three layers: what happened, what's happening now, what might happen next.</h2>
+  <p style="font-size:26px; color:#4A5568">AI capability used: NLP classification (ticket tagging) + keyword-based text clustering (root-cause patterns)</p>
+
+  <div class="flow-row" style="margin-top:8px">
+    <div class="flow-box"><p class="flow-box-title">Jira ticket</p><p class="flow-box-sub">Loss event, audit finding, reg. change</p></div>
+    <div class="flow-arrow"></div>
+    <div class="flow-box"><p class="flow-box-title">AI reads the text</p><p class="flow-box-sub">Tags: Basel category, process, severity, driver</p></div>
+    <div class="flow-arrow"></div>
+    <div class="flow-box"><p class="flow-box-title">Rules + clustering</p><p class="flow-box-sub">6 deterministic alerts, stress estimate, clustering</p></div>
+    <div class="flow-arrow"></div>
+    <div class="flow-box"><p class="flow-box-title">Live dashboard</p><p class="flow-box-sub">3-layer HTML view, updates on load</p></div>
+  </div>
+  <p style="font-size:25px; color:#4A5568; margin-top:8px">The AI's job stops at reading text. Everything that needs to be trusted as a number — the alerts, the stress estimate — runs as plain code.</p>
+  <p class="footer">AI Operational Risk Intelligence — Project 5, Round 2</p>
+</section>

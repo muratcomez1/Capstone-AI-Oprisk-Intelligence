@@ -1,0 +1,21 @@
+{
+  "v": 5,
+  "createdOnFiles": { "v": 1, "at": "2026-12-03T23:45:00Z" },
+  "lists": "css",
+  "format": { "v": 1, "shared": ["project/deck.css"] },
+  "title": "AI Operational Risk Intelligence — Capstone Presentation",
+  "cover": "cover",
+  "order": ["cover", "bridge", "problem", "solution", "poc-demo", "roi", "risk-highlights", "compliance", "deployment-plan", "mvp-demo", "conclusion"],
+  "sections": {
+    "s1": { "description": "Framing: bridge from Round 1 and the problem", "start": "bridge" },
+    "s2": { "description": "The proposed AI solution and the POC that proved it", "start": "solution" },
+    "s3": { "description": "The business case: ROI and risk", "start": "roi" },
+    "s4": { "description": "Compliance and the deployment plan", "start": "compliance" },
+    "s5": { "description": "The MVP demo and conclusion", "start": "mvp-demo" }
+  },
+  "faces": {
+    "eb-garamond": { "family": "EB Garamond", "href": "https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400..700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" },
+    "ibm-plex-sans": { "family": "IBM Plex Sans", "href": "https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400..700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" }
+  },
+  "designSystems": []
+}

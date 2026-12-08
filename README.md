@@ -68,11 +68,58 @@ settlement figures) is used anywhere in this project.
 - Alert thresholds (concentration share, recurrence count, cluster keyword-overlap
   minimum) were tuned against synthetic/illustrative data only, not a full year of
   real operational losses
-- KRIs and a real RCSA tool integration are not yet connected — out of scope for this MVP
+- KRIs and a real RCSA tool integration are not yet connected to the live n8n workflow
+  — out of scope for this MVP. `docs/RCSA_KRI_Integration.md` specifies the design
+  (data model, challenge rules), and `challenge_engine.js` is a working local
+  prototype of it (see `mvp_documentation.md`), but neither is wired into Part A,
+  Part B, or the live `risk_feed` data table
 - Benefit figures in the ROI assessment are directional estimates, not measured outcomes
+- The `Redact personal data` step in Part A currently redacts the ticket description
+  but not the ticket summary before either reaches the AI — a real gap against this
+  project's own data-minimization claim (see `docs/GDPR_Documentation.md`)
+- The live n8n-hosted dashboard workflow is not guaranteed to be redeployed with every
+  wording fix made to this repository's `build_dashboard.js` — if the two differ, this
+  repository's copy is the current, corrected one
+- The "Past or Future" switch in Part A silently drops any ticket type it does not
+  recognize (e.g. "Loss Event" singular would not match "Loss Events") rather than
+  flagging it for review
+
+## How to run this
+
+1. Import `Risk Intelligence (live).json` (Part A) and set up `build_dashboard.js` as
+   the Code node of a second workflow (Part B) in n8n — see `mvp_documentation.md`
+   for the full node-by-node setup, credentials needed, and the `risk_feed` data
+   table schema.
+2. Test the dashboard logic locally before wiring it to a live webhook:
+   `node test_harness.js risk_feed.json build_dashboard.js dashboard.html` — open
+   `dashboard.html` in a browser. This does not require n8n or any credentials.
+3. `tune_cluster.js` and `gen_synthetic.py` are supporting scripts used to tune the
+   clustering thresholds and generate the synthetic narrative set, respectively — not
+   required to run the dashboard itself.
 
 ## Repository contents (this capstone)
 
+- `README.md` — this file
 - `build_dashboard.js` — the n8n Code node source for the Part B dashboard
-- Part A workflow — see the n8n instance (Jira trigger → AI tagging → validation →
-  `risk_feed`)
+- `Risk Intelligence (live).json` — the Part A ingestion/tagging workflow, exported
+  from n8n (Jira trigger → redact → AI tagging → validation → `risk_feed`)
+- `gen_synthetic.py` — generates the synthetic loss-event narratives used for the
+  clustering and RCSA blind-spot demonstrations
+- `synthetic_narratives.json` / `synthetic_js_block.txt` — the generated synthetic
+  narrative set, as data and as a ready-to-paste JS block
+- `test_harness.js` — runs `build_dashboard.js` locally against a `risk_feed.json`
+  sample, no n8n required (see `mvp_documentation.md`, Test results)
+- `challenge_engine.js` — local prototype of the RCSA/KRI design in
+  `docs/RCSA_KRI_Integration.md`; runs against `risk_feed.json`,
+  `rcsa_register_sample.json` and `kri_thresholds_sample.json`, no n8n involved
+  (see `mvp_documentation.md`, Test results)
+- `tune_cluster.js` — the script used to tune the root-cause clustering thresholds
+- `use_case_definition.md` — company profile, stakeholders, measurable success criteria
+- `mvp_documentation.md` — setup steps, screenshots, local test results
+- `strategic_plan.md` — pilot KPIs and go/no-go thresholds, communication plan, scaling path
+- `feedback/round1_decision.md` — what was kept vs changed since Round 1
+- `docs/` — `GDPR_Documentation.md`, `EU_AI_Act_Documentation.md`,
+  `ROI_Risk_Assessment.md`, `RCSA_KRI_Integration.md` (design only — not yet
+  built, see "Known limitations"), and `screenshots/` (local test renders, labelled as such)
+- `deck/project/` — the presentation slide source; see `presentation.pdf` for a
+  viewable export

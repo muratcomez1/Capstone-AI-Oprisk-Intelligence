@@ -1,0 +1,67 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>RCSA Consistency -- local prototype</title>
+<style>
+body{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;margin:0;background:#0d1117;color:#e2e6f0}
+header{background:#131a2b;border-bottom:1px solid #1f2740;color:#fff;padding:18px 28px}
+header h1{font-size:19px;margin:0;font-weight:700} header .muted{color:#8891a8;font-size:13px;margin-top:4px}
+main{padding:24px 28px}
+h2{font-size:14px;margin:0 0 12px;color:#aeb6cc;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+table{width:100%;border-collapse:collapse;background:#161d2e;border-radius:10px;overflow:hidden;font-size:13px;border:1px solid #232c45}
+th{background:#1b2338;text-align:left;padding:9px 10px;font-size:11px;color:#8891a8;text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+td{padding:9px 10px;border-top:1px solid #1f2740;vertical-align:top;color:#dfe4f2}
+td.r,th.r{text-align:right;white-space:nowrap}
+tr.over td{background:#2a1a1e}
+.muted{color:#8891a8} .small{font-size:11.5px}
+.b{display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;letter-spacing:.02em}
+.b.red{background:#eb5757;color:#fff}.b.amber{background:#f2994a;color:#1a1200}.b.green{background:#27ae60;color:#fff}
+footer{padding:18px 28px 32px;font-size:11.5px;color:#6b7694;border-top:1px solid #1f2740;margin-top:16px}
+</style></head><body>
+<header><h1>RCSA Consistency -- local prototype</h1>
+<div class="muted">Design extension, not wired into the live Part B dashboard. Run with challenge_engine.js against this repo's own risk_feed sample.</div></header>
+<main>
+<h2>RCSA rows checked against risk_feed evidence</h2>
+<table>
+<tr><th>Process</th><th>Risk</th><th>Owner answer</th><th class="r">Loss events</th><th class="r">Total &euro;</th><th>Result</th><th>Why</th><th>Proposed status</th></tr>
+<tr class="over">
+      <td>PROC-02<br><span class="small muted">Payment Processing & Payouts</span></td>
+      <td>7.1.3<br><span class="small muted">Accounting, Reconciliation & Settlement Errors</span></td>
+      <td>applicable</td>
+      <td class="r">23</td>
+      <td class="r">€208,783</td>
+      <td><span class="b amber">FLAGGED</span></td>
+      <td><div class="small muted">&bull; 23 loss event(s) totaling €208,783 occurred despite the stated preventive control</div></td>
+      <td>Amber (proposed)</td>
+    </tr>
+<tr class="over">
+      <td>PROC-06<br><span class="small muted">Identity & Access Management</span></td>
+      <td>6.2.4<br><span class="small muted">Misuse of Privileges</span></td>
+      <td>not_applicable</td>
+      <td class="r">19</td>
+      <td class="r">€2,189</td>
+      <td><span class="b red">CONTRADICTION</span></td>
+      <td><div class="small muted">&bull; 19 loss event(s) totaling €2,189 already recorded against a risk marked "not applicable"</div></td>
+      <td>Red (proposed)</td>
+    </tr>
+<tr class="over">
+      <td>PROC-07<br><span class="small muted">Vendor & Outsourcing Management</span></td>
+      <td>7.3.1<br><span class="small muted">Outsourcing & Third-Party Vendor Failures</span></td>
+      <td>applicable</td>
+      <td class="r">0</td>
+      <td class="r">€0</td>
+      <td><span class="b amber">FLAGGED</span></td>
+      <td><div class="small muted">&bull; KRI "% of vendors with overdue annual review" breached: 22 vs threshold 10 (above) -- no loss event yet, early warning only</div></td>
+      <td>Amber (proposed)</td>
+    </tr>
+<tr class="">
+      <td>PROC-10<br><span class="small muted">HR Joiner/Mover/Leaver</span></td>
+      <td>3.1.2<br><span class="small muted">Health & Workplace Safety</span></td>
+      <td>not_applicable</td>
+      <td class="r">0</td>
+      <td class="r">€0</td>
+      <td><span class="b green">CONSISTENT</span></td>
+      <td><div class="small muted">&mdash;</div></td>
+      <td>Green (unchanged)</td>
+    </tr>
+</table>
+</main>
+<footer>AI Operational Risk Intelligence &mdash; Project 5, Round 2 &mdash; 3 of 4 rows flagged. Local prototype run, not a live n8n execution.</footer>
+</body></html>

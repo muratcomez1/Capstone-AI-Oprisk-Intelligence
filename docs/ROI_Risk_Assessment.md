@@ -23,6 +23,7 @@ Cost to build and run
 Figures below are assumption-based for this MVP, not an audited budget -- labelled as such throughout.
 
 | Item | Estimate | Basis |
+| --- | --- | --- |
 | One-time build (this MVP) | ~3-4 person-days | Part A (Jira -> AI tagging -> validation -> data table) + Part B (dashboard, alert rules, clustering) |
 | n8n hosting | Existing instance, no incremental cost | Runs on infrastructure already in place for the bootcamp/organization |
 | AI/LLM API calls | Low -- one call per new Jira ticket for tagging, no call for the dashboard itself | Dashboard logic (rules, stress math, clustering) runs in a Code node, not an LLM call |
@@ -45,6 +46,7 @@ ROI summary
 The figures below mirror the same illustrative assumptions used on the presentation's ROI slide, kept here as one place to check them against.
 
 |  | 12 months | 36 months |
+| --- | --- | --- |
 | Build cost | €1,400 | €1,400 |
 | Run cost | €600 | €1,800 |
 | Value | €2,600 | €7,800 |
@@ -54,6 +56,7 @@ The figures below mirror the same illustrative assumptions used on the presentat
 Breakeven: approximately month 8.4. Assumptions: a 28-hour build at €50/hour; about 1 hour/month of maintenance at €50/hour; about 1 hour/week of analyst time saved at €50/hour -- the same illustrative benchmarks used on the presentation's ROI slide, not measured figures.
 
 |  | Cost | Benefit |
+| --- | --- | --- |
 | One-time | ~3-4 person-days build | N/A |
 | Ongoing (monthly) | A few hours maintenance, near-zero infra/API cost | A few hours of review time freed; same-day instead of monthly detection lag |
 | Payback | Reached at approximately month 8.4 of live use, per the ROI summary above, on time saved alone | Faster detection and the RCSA-blind-spot style checks are upside, not required for payback |
@@ -62,13 +65,16 @@ Because the marginal cost of running the system is close to zero (existing n8n i
 
 Risk assessment of the solution itself
 
-| Risk | Description | Mitigation |
-| Model risk (hallucination) | AI tagging misreads a ticket's risk category, severity or forward-looking driver | Validation step before a tag reaches risk_feed (Part A); alert rules and stress math stay deterministic, not AI-generated, so a bad tag affects one row, not the whole dashboard's logic |
-| False negative | A real emerging risk in free text is missed by tagging or clustering | Clustering threshold was tuned offline against this project's own synthetic/illustrative data to avoid both over- and under-merging; thresholds (LIMIT_SHARE, RECUR_COUNT, CLUSTER_MIN_SHARED) are visible constants, not hidden, so they can be reviewed and adjusted |
-| Data risk | Synthetic/illustrative rows could be mistaken for real evidence | Every synthetic or illustrative input is labelled in the UI itself (sources strip, purple "illustrative" badges) -- not only in documentation |
-| Confidentiality risk | Real company data (partner names, ticket URLs, settlement figures) must never appear in a bootcamp deliverable shown outside the organization | No real employer data was used in building this MVP; all demonstration data is fictional, modelled on the real structure only |
-| Over-reliance / automation bias | A reviewer trusts an alert without checking the underlying tickets | Each alert links back to its source tickets; the RCSA blind-spot rule explicitly labels its RCSA input as illustrative so it cannot be read as a real control assessment |
-| Vendor/platform risk | Dependency on n8n and an external LLM API for tagging | Dashboard logic itself (alerts, stress math) runs in a plain Code node with no external call, so the dashboard keeps working even if the LLM tagging step is unavailable |
+| Risk | Likelihood (1-5) | Impact (1-5) | Description | Mitigation |
+| --- | --- | --- | --- | --- |
+| Model risk (hallucination) | 3 | 2 | AI tagging misreads a ticket's risk category, severity or forward-looking driver | Validation step before a tag reaches risk_feed (Part A); alert rules and stress math stay deterministic, not AI-generated, so a bad tag affects one row, not the whole dashboard's logic |
+| False negative | 3 | 3 | A real emerging risk in free text is missed by tagging or clustering | Clustering threshold was tuned offline against this project's own synthetic/illustrative data to avoid both over- and under-merging; thresholds (LIMIT_SHARE, RECUR_COUNT, CLUSTER_MIN_SHARED) are visible constants, not hidden, so they can be reviewed and adjusted |
+| Data risk | 2 | 3 | Synthetic/illustrative rows could be mistaken for real evidence | Every synthetic or illustrative input is labelled in the UI itself (sources strip, purple "illustrative" badges) -- not only in documentation |
+| Confidentiality risk | 1 | 4 | Real company data (partner names, ticket URLs, settlement figures) must never appear in a bootcamp deliverable shown outside the organization | No real employer data was used in building this MVP; all demonstration data is fictional, modelled on the real structure only |
+| Over-reliance / automation bias | 3 | 3 | A reviewer trusts an alert without checking the underlying tickets | Each alert links back to its source tickets; the RCSA blind-spot rule explicitly labels its RCSA input as illustrative so it cannot be read as a real control assessment |
+| Vendor/platform risk | 2 | 2 | Dependency on n8n and an external LLM API for tagging | Dashboard logic itself (alerts, stress math) runs in a plain Code node with no external call, so the dashboard keeps working even if the LLM tagging step is unavailable |
+
+Scores use a 1 (very low) to 5 (very high) scale for both likelihood and impact. The two cells that matter most: confidentiality impact (4, despite low likelihood -- the controls that keep likelihood low are exactly what must not lapse) and the false-negative / over-reliance pair (3x3, the main argument for keeping a human reviewer in the loop rather than trusting the dashboard outright).
 
 In an operational-risk function specifically, the main risk of adding an AI layer is that its outputs are treated with more confidence than they deserve -- this is why the design keeps every deterministic, auditable calculation (the six rules, the stress estimate) separate from, and clearly labelled apart from, the AI-derived tagging and clustering.
 

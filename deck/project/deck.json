@@ -5,12 +5,12 @@
   "format": { "v": 1, "shared": ["project/deck.css"] },
   "title": "AI Operational Risk Intelligence — Capstone Presentation",
   "cover": "cover",
-  "order": ["cover", "bridge", "problem", "solution", "poc-demo", "roi", "risk-highlights", "compliance", "deployment-plan", "mvp-demo", "conclusion"],
+  "order": ["cover", "bridge", "problem", "solution", "architecture", "ai-vs-rules", "poc-demo", "layer1", "layer2", "clustering", "roi", "risk-highlights", "limitations", "compliance", "risk-gdpr", "deployment-plan", "rcsa-kri", "rcsa-kri-example", "mvp-demo", "conclusion", "thankyou"],
   "sections": {
     "s1": { "description": "Framing: bridge from Round 1 and the problem", "start": "bridge" },
-    "s2": { "description": "The proposed AI solution and the POC that proved it", "start": "solution" },
-    "s3": { "description": "The business case: ROI and risk", "start": "roi" },
-    "s4": { "description": "Compliance and the deployment plan", "start": "compliance" },
+    "s2": { "description": "The proposed AI solution, where AI is and isn't used, and the POC that proved it", "start": "solution" },
+    "s3": { "description": "The live dashboard's three layers and the business case: ROI and risk", "start": "layer1" },
+    "s4": { "description": "Compliance, GDPR/AI Act posture, and the deployment plan", "start": "compliance" },
     "s5": { "description": "The MVP demo and conclusion", "start": "mvp-demo" }
   },
   "faces": {

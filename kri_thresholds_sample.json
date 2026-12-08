@@ -1,0 +1,20 @@
+[
+  {
+    "kri_id": "KRI-01",
+    "process_id": "PROC-07",
+    "metric_name": "% of vendors with overdue annual review",
+    "direction": "above",
+    "threshold_value": 10,
+    "current_value": 22,
+    "breached": true
+  },
+  {
+    "kri_id": "KRI-02",
+    "process_id": "PROC-02",
+    "metric_name": "Reconciliation breaks open over 48h",
+    "direction": "above",
+    "threshold_value": 5,
+    "current_value": 3,
+    "breached": false
+  }
+]

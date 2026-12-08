@@ -121,5 +121,5 @@ settlement figures) is used anywhere in this project.
 - `docs/` — `GDPR_Documentation.md`, `EU_AI_Act_Documentation.md`,
   `ROI_Risk_Assessment.md`, `RCSA_KRI_Integration.md` (design only — not yet
   built, see "Known limitations"), and `screenshots/` (local test renders, labelled as such)
-- `deck/project/` — the presentation slide source; see `presentation.pdf` for a
-  viewable export
+- `deck/project/` — the presentation slide source (a PDF export is prepared and
+  submitted separately)

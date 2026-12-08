@@ -70,37 +70,3 @@ This is a local script test, not a test of the live n8n deployment -- it checks 
 the Code node's logic is sound given a `risk_feed`-shaped input, not that the
 currently-deployed n8n workflow matches this file byte for byte. Treat it as a unit
 test of the dashboard logic, not as evidence of the live system's current output.
-
-### Challenge Engine (RCSA/KRI design extension) -- local prototype
-
-`docs/RCSA_KRI_Integration.md` specifies an RCSA/KRI integration that is not built
-into the live n8n workflow. `challenge_engine.js` is a working local prototype of its
-rules, in the same spirit as `test_harness.js`: a plain Node script, no n8n involved,
-run against this repository's own `risk_feed.json` sample plus two new synthetic
-tables, `rcsa_register_sample.json` and `kri_thresholds_sample.json`.
-
-```
-node challenge_engine.js risk_feed.json rcsa_register_sample.json kri_thresholds_sample.json rcsa_challenge_output.html
-3 of 4 RCSA rows flagged for review.
-```
-
-Run against the actual 133-row `risk_feed` sample, it produced three real flags:
-
-- **Payment Processing & Payouts / Accounting, Reconciliation & Settlement Errors** --
-  RCSA says "applicable, preventive control in place," but 23 loss events totaling
-  €208,783 are already in `risk_feed` -- flagged **control not effective**
-- **Identity & Access Management / Misuse of Privileges** -- RCSA says "not
-  applicable," but 19 loss events (€2,189) exist -- flagged **applicability
-  contradiction**
-- **Vendor & Outsourcing Management** -- no loss events yet, but a synthetic KRI
-  ("% of vendors with overdue annual review") is breached, 22% vs. a 10% threshold --
-  flagged as a **leading indicator**, before any loss event occurs
-- A fourth row (HR Joiner/Mover/Leaver) has no evidence against it and correctly
-  stays "consistent" -- the engine does not flag everything indiscriminately
-
-A screenshot of the HTML output is at `docs/screenshots/rcsa_challenge_output.png`.
-The loss-event counts and euro totals above come from this repository's real
-`risk_feed` sample; the RCSA answers and KRI values are synthetic, written for this
-prototype, since no real RCSA register or KRI feed exists yet. **This script is not
-part of the live n8n workflow** -- it does not read from or write to the live
-`risk_feed` data table, and running it has no effect on Part A or Part B.

@@ -68,11 +68,7 @@ settlement figures) is used anywhere in this project.
 - Alert thresholds (concentration share, recurrence count, cluster keyword-overlap
   minimum) were tuned against synthetic/illustrative data only, not a full year of
   real operational losses
-- KRIs and a real RCSA tool integration are not yet connected to the live n8n workflow
-  — out of scope for this MVP. `docs/RCSA_KRI_Integration.md` specifies the design
-  (data model, challenge rules), and `challenge_engine.js` is a working local
-  prototype of it (see `mvp_documentation.md`), but neither is wired into Part A,
-  Part B, or the live `risk_feed` data table
+- KRIs and a real RCSA tool integration are not yet connected — out of scope for this MVP
 - Benefit figures in the ROI assessment are directional estimates, not measured outcomes
 - The `Redact personal data` step in Part A currently redacts the ticket description
   but not the ticket summary before either reaches the AI — a real gap against this
@@ -109,17 +105,12 @@ settlement figures) is used anywhere in this project.
   narrative set, as data and as a ready-to-paste JS block
 - `test_harness.js` — runs `build_dashboard.js` locally against a `risk_feed.json`
   sample, no n8n required (see `mvp_documentation.md`, Test results)
-- `challenge_engine.js` — local prototype of the RCSA/KRI design in
-  `docs/RCSA_KRI_Integration.md`; runs against `risk_feed.json`,
-  `rcsa_register_sample.json` and `kri_thresholds_sample.json`, no n8n involved
-  (see `mvp_documentation.md`, Test results)
 - `tune_cluster.js` — the script used to tune the root-cause clustering thresholds
 - `use_case_definition.md` — company profile, stakeholders, measurable success criteria
 - `mvp_documentation.md` — setup steps, screenshots, local test results
 - `strategic_plan.md` — pilot KPIs and go/no-go thresholds, communication plan, scaling path
 - `feedback/round1_decision.md` — what was kept vs changed since Round 1
 - `docs/` — `GDPR_Documentation.md`, `EU_AI_Act_Documentation.md`,
-  `ROI_Risk_Assessment.md`, `RCSA_KRI_Integration.md` (design only — not yet
-  built, see "Known limitations"), and `screenshots/` (local test renders, labelled as such)
+  `ROI_Risk_Assessment.md`, and `screenshots/` (local test renders, labelled as such)
 - `deck/project/` — the presentation slide source (a PDF export is prepared and
   submitted separately)
